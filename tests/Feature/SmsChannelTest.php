@@ -69,7 +69,7 @@ it('runs a brand new sms provider without modifying any existing class', functio
 it('accepts an sms notification over http', function () {
     Log::spy();
 
-    $this->postJson('/notifications', [
+    $this->postJson('/api/notifications', [
         'channel' => 'sms',
         'to' => '5555555555',
         'body' => 'Your order shipped.',

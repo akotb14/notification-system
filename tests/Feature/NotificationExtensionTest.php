@@ -58,7 +58,7 @@ it('reports an unknown channel with the config key that is missing', function ()
 | exception.
 */
 it('answers 422 for an unknown channel instead of a server error', function () {
-    $this->postJson('/notifications', [
+    $this->postJson('/api/notifications', [
         'channel' => 'carrier-pigeon',
         'body' => 'Hello',
     ])
@@ -70,7 +70,7 @@ it('answers 422 for an unknown channel instead of a server error', function () {
 });
 
 it('answers 422 when the channel exists but the provider does not', function () {
-    $this->postJson('/notifications', [
+    $this->postJson('/api/notifications', [
         'channel' => 'sms',
         'to' => '5555555555',
         'body' => 'Hello',
@@ -95,7 +95,7 @@ it('sends mail when the notification has no subject', function () {
 it('accepts a notification over http without any channel number', function () {
     config(['mail.mailers.mailgun.transport' => 'array']);
 
-    $this->postJson('/notifications', [
+    $this->postJson('/api/notifications', [
         'channel' => 'mail',
         'to' => 'customer@example.com',
         'subject' => 'Order shipped',

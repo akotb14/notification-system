@@ -39,7 +39,7 @@ Each axis is a config map of name → class, and one resolver turns a name into 
 ## Architecture
 
 ```
-HTTP POST /notifications
+HTTP POST /api/notifications
   └─ SendNotificationRequest      validation only
       └─ NotificationController   orchestration only
           └─ NotificationDispatcher        picks the channel by name
@@ -108,7 +108,7 @@ No database, no API keys, and no internet connection are required — the suite 
 ```bash
 php artisan serve
 
-curl -X POST http://localhost:8000/notifications \
+curl -X POST http://localhost:8000/api/notifications \
   -H 'Content-Type: application/json' \
   -d '{
         "channel": "mail",

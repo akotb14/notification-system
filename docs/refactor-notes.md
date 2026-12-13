@@ -82,7 +82,7 @@ false. Deleting the chain makes the claim true.
 The path a notification travels:
 
 ```
-HTTP POST /notifications
+HTTP POST /api/notifications
   └─ SendNotificationRequest      validation only
       └─ NotificationController   orchestration only
           └─ NotificationDispatcher        picks the channel by name
@@ -143,12 +143,13 @@ Three axes, kept separate:
 |---|---|
 | `app/Providers/MailProviders/MailProviderManager.php` | Zero-value pass-through, and a duplicate of `NotificationDispatcher` / طبقة تمرير بلا قيمة، ومكرّرة لـ `NotificationDispatcher` |
 | `app/Providers/MailProviders/` (directory) | Reserved by Laravel for ServiceProviders / مجلد مخصّص في Laravel لـ ServiceProviders |
+| `routes/web.php` | This app has no web routes. The route moved to `routes/api.php`, which drops the session and CSRF middleware entirely / لا مسارات ويب في هذا التطبيق. انتقل المسار إلى `routes/api.php`، وهذا يُسقط وسيطات الجلسة و CSRF تمامًا |
 
 ### Changed / ملفات معدّلة
 
 | File | Change / التغيير |
 |---|---|
-| `routes/web.php` | Route closure → controller; `POST /send-mail` → `POST /notifications` |
+| `routes/api.php` | Route closure → controller. Lives in the `api` group now, so the path is `POST /api/notifications` and there is no web session or CSRF middleware at all |
 | `app/Services/Notification/Channels/MailChannel.php` | Absorbed the deleted manager / استوعب المدير المحذوف |
 | `app/Services/Notification/NotificationResolver.php` | Better errors, generic return type / رسائل خطأ أوضح، ونوع إرجاع عام |
 | `app/Services/Notification/NotificationDispatcher.php` | Readability only / تحسين القراءة فقط |
@@ -497,8 +498,10 @@ new NotificationDto(recipient: '5555555555', content: 'Hi', provider: 'textbelt'
 
 **English**
 
-1. **Breaking API change.** `POST /send-mail` is now `POST /notifications`, and the
-   field `number` is now `channel` (carrying the name, e.g. `"mail"`). Update Postman,
+1. **Breaking API change.** The endpoint is `POST /api/notifications`. It was
+   `/send-mail`, then `/notifications`, and it now sits in `routes/api.php`, so the
+   `api` prefix applies and the web middleware group no longer wraps it. The field
+   `number` is also now `channel` (carrying the name, e.g. `"mail"`). Update Postman,
    your frontend, and any saved requests.
 2. **`from` is hardcoded per provider** via `config('mail.from.address')`. Fine for
    one sending identity; if different notifications need different senders, the DTO
@@ -535,9 +538,11 @@ new NotificationDto(recipient: '5555555555', content: 'Hi', provider: 'textbelt'
 
 **العربية**
 
-1. **تغيير يكسر التوافق.** أصبح المسار `POST /notifications` بدل `POST /send-mail`،
-   وأصبح الحقل `channel` بدل `number` (ويحمل الاسم مثل `"mail"`). حدّث Postman
-   والواجهة الأمامية وأي طلبات محفوظة.
+1. **تغيير يكسر التوافق.** نقطة النهاية الآن `POST /api/notifications`. كانت
+   `/send-mail`، ثم `/notifications`، وهي الآن في `routes/api.php` فتُطبَّق عليها
+   بادئة `api` ولم تعد تمرّ عبر مجموعة وسيطات الويب. كما أصبح الحقل `channel` بدل
+   `number` (ويحمل الاسم مثل `"mail"`). حدّث Postman والواجهة الأمامية وأي طلبات
+   محفوظة.
 2. **قيمة `from` مثبّتة لكل مزوّد** عبر `config('mail.from.address')`. هذا مناسب
    لهويّة إرسال واحدة؛ وإذا احتاجت إشعارات مختلفة إلى مُرسِلين مختلفين، فيجب إضافة
    حقل `from` إلى الـ DTO.
