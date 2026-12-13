@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\UnknownNotificationTarget;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,4 +22,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // An unknown channel or provider name comes from the request body, so it
+        // is a client error, not a server error.
+        $exceptions->render(function (UnknownNotificationTarget $e, Request $request) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], 422);
+        });
     })->create();

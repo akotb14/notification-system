@@ -2,6 +2,7 @@
 
 namespace App\Services\Notification;
 
+use App\Exceptions\UnknownNotificationTarget;
 use InvalidArgumentException;
 
 class NotificationResolver
@@ -20,11 +21,13 @@ class NotificationResolver
         $class = config($key);
 
         if (! $class) {
-            throw new InvalidArgumentException("Nothing is configured at [{$key}].");
+            throw new UnknownNotificationTarget("Nothing is configured at [{$key}].");
         }
 
         $instance = app($class);
 
+        // A configured class that does not implement the interface is a
+        // misconfiguration, so this one stays a 500.
         if (! $instance instanceof $interface) {
             throw new InvalidArgumentException(
                 "Class [{$class}] must implement [{$interface}]."

@@ -130,6 +130,12 @@ curl -X POST http://localhost:8000/notifications \
 { "status": "success", "message": "Notification sent." }
 ```
 
+An unknown channel or provider name is the caller's mistake, so it answers **422** — not a 500:
+
+```json
+{ "status": "error", "message": "Nothing is configured at [notifications.channels.carrier-pigeon]." }
+```
+
 ## Configuration
 
 | Variable | Purpose |
@@ -183,7 +189,6 @@ php artisan test        # 14 tests, 24 assertions
 
 Documented rather than hidden — a design still has edges, and knowing where they are is part of the design:
 
-- **An unknown channel returns HTTP 500**, not 404 or 422. `NotificationResolver` throws `InvalidArgumentException`, which Laravel renders as a server error rather than a client error.
 - **`recipient` is optional on the DTO but required by mail and sms.** Slack needs no destination, so the field became nullable — but omitting it for mail fails deep inside the mailer rather than at the boundary.
 - **`SlackChannel` injects its provider concretely.** It is the one axis without a provider interface and a config map, so a second chat vendor would mean editing it.
 - **The payment gateway half of this exercise is not built yet.**

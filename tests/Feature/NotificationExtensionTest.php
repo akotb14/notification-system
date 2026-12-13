@@ -53,6 +53,32 @@ it('reports an unknown channel with the config key that is missing', function ()
 });
 
 /*
+| The name came from the request body, so the caller gets a client error. This
+| used to fall through to a 500 because InvalidArgumentException is not an HTTP
+| exception.
+*/
+it('answers 422 for an unknown channel instead of a server error', function () {
+    $this->postJson('/notifications', [
+        'channel' => 'carrier-pigeon',
+        'body' => 'Hello',
+    ])
+        ->assertStatus(422)
+        ->assertJson([
+            'status' => 'error',
+            'message' => 'Nothing is configured at [notifications.channels.carrier-pigeon].',
+        ]);
+});
+
+it('answers 422 when the channel exists but the provider does not', function () {
+    $this->postJson('/notifications', [
+        'channel' => 'sms',
+        'to' => '5555555555',
+        'body' => 'Hello',
+        'provider' => 'no-such-vendor',
+    ])->assertStatus(422)->assertJson(['status' => 'error']);
+});
+
+/*
 | The contract makes "subject" optional. This test fails with a TypeError if the
 | mailgun provider assumes it is always there.
 */
